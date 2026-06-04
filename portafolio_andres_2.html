@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Portafolio — Andrés</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f11;--surface:#17171a;--surface2:#1e1e22;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.15);
+  --text:#f0f0f0;--muted:#888;--muted2:#555;
+  --green:#22c97a;--green-bg:rgba(34,201,122,0.1);
+  --red:#f05060;--red-bg:rgba(240,80,96,0.1);
+  --amber:#f5a623;--amber-bg:rgba(245,166,35,0.1);
+  --blue:#5b9cf6;--blue-bg:rgba(91,156,246,0.1);
+  --purple:#a78bfa;--teal:#2dd4bf;
+  --radius:14px;--radius-sm:8px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:40px;}
+input,button,select{font-family:inherit;}
+
+/* LAYOUT */
+.header{padding:24px 20px 0;display:flex;justify-content:space-between;align-items:center;}
+.header-title{font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+.header-date{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted2);}
+.hero{padding:28px 20px 0;}
+.hero-label{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+.hero-value{font-family:'DM Mono',monospace;font-size:44px;font-weight:500;letter-spacing:-.02em;line-height:1;margin-bottom:10px;}
+.hero-pl{display:inline-flex;align-items:center;font-family:'DM Mono',monospace;font-size:13px;padding:4px 10px;border-radius:99px;}
+.pos{background:var(--green-bg);color:var(--green);}
+.neg{background:var(--red-bg);color:var(--red);}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:20px 20px 0;}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;}
+.metric-label{font-size:10px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px;}
+.metric-value{font-family:'DM Mono',monospace;font-size:17px;font-weight:500;}
+.metric-value.pos{color:var(--green);}.metric-value.neg{color:var(--red);}
+.section{padding:20px 20px 0;}
+.section-title{font-size:10px;color:var(--muted);letter-spacing:.09em;text-transform:uppercase;margin-bottom:10px;}
+
+/* ALLOC */
+.alloc-bar{display:flex;height:4px;border-radius:99px;overflow:hidden;gap:2px;margin-bottom:12px;}
+.alloc-seg{height:100%;border-radius:99px;}
+.legend{display:flex;gap:14px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.legend-dot{width:6px;height:6px;border-radius:50%;}
+
+/* CARDS */
+.holdings{display:flex;flex-direction:column;gap:10px;}
+.holding-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;position:relative;overflow:hidden;}
+.hcard-accent{position:absolute;top:0;left:0;right:0;height:2px;}
+.holding-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.ticker-group{display:flex;align-items:center;gap:9px;}
+.ticker-icon{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:9px;font-weight:500;}
+.ticker-name{font-size:14px;font-weight:500;}
+.ticker-type{font-size:11px;color:var(--muted);margin-top:1px;}
+.holding-pl{text-align:right;}
+.pl-pct{font-family:'DM Mono',monospace;font-size:15px;font-weight:500;}
+.pl-abs{font-size:11px;color:var(--muted);margin-top:1px;}
+.holding-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:10px;border-top:1px solid var(--border);}
+.stat-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+.stat-value{font-family:'DM Mono',monospace;font-size:12px;}
+.mini-bar{height:3px;background:var(--border);border-radius:99px;margin-top:12px;overflow:hidden;}
+.mini-fill{height:100%;border-radius:99px;}
+.alloc-pct-label{font-size:10px;color:var(--muted);margin-top:4px;}
+
+/* COMPRAS */
+.purchases-list{display:flex;flex-direction:column;gap:4px;margin-top:10px;}
+.purchase-row{display:flex;align-items:center;gap:6px;background:var(--surface2);border-radius:6px;padding:7px 10px;}
+.purchase-num{font-size:10px;color:var(--muted2);width:18px;flex-shrink:0;}
+.purchase-info{flex:1;font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);}
+.purchase-pl{font-size:11px;font-family:'DM Mono',monospace;}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--muted2);font-size:14px;padding:2px 4px;border-radius:4px;line-height:1;}
+.del-btn:hover{color:var(--red);background:var(--red-bg);}
+.add-purchase-row{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+.add-purchase-row input{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;padding:7px 9px;outline:none;min-width:0;}
+.add-purchase-row input:focus{border-color:var(--blue);}
+.add-purchase-row input::placeholder{color:var(--muted2);}
+.add-btn-small{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--blue);font-size:12px;padding:7px 12px;cursor:pointer;white-space:nowrap;}
+.add-btn-small:hover{background:var(--blue-bg);}
+
+/* PRECIO ACTUAL */
+.price-update-row{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.price-update-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;flex-shrink:0;}
+.price-input{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;padding:7px 10px;outline:none;width:120px;}
+.price-input:focus{border-color:var(--green);}
+.price-apply-btn{background:var(--green-bg);border:1px solid var(--green);color:var(--green);border-radius:6px;font-size:12px;padding:7px 12px;cursor:pointer;}
+.price-apply-btn:hover{background:var(--green);color:#000;}
+
+/* AGREGAR TICKER */
+.add-ticker-card{background:var(--surface);border:1px dashed var(--border2);border-radius:var(--radius);padding:14px;}
+.add-ticker-grid{display:flex;flex-direction:column;gap:8px;}
+.add-ticker-row{display:flex;gap:8px;flex-wrap:wrap;}
+.field-group{display:flex;flex-direction:column;gap:3px;flex:1;min-width:80px;}
+.field-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.field-input{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;padding:8px 10px;outline:none;width:100%;}
+.field-input:focus{border-color:var(--blue);}
+.field-input::placeholder{color:var(--muted2);}
+.add-ticker-btn{background:var(--blue);color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:500;padding:9px 18px;cursor:pointer;align-self:flex-end;}
+.add-ticker-btn:hover{opacity:.9;}
+
+/* INSIGHTS */
+.insight-box{border-radius:0 var(--radius) var(--radius) 0;padding:12px 14px;padding-left:14px;margin-bottom:8px;border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);}
+.insight-header{display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.insight-title{font-size:13px;font-weight:500;}
+.insight-body{font-size:12px;color:var(--muted);line-height:1.6;}
+
+/* ANALIZADOR */
+.api-box{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:14px;margin-bottom:10px;}
+.api-row{display:flex;gap:7px;}
+.api-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;padding:8px 11px;outline:none;min-width:0;}
+.api-input:focus{border-color:var(--blue);}
+.api-toggle{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:12px;padding:8px 11px;cursor:pointer;white-space:nowrap;}
+.search-row{display:flex;gap:8px;margin-bottom:10px;}
+.search-input{flex:1;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Mono',monospace;font-size:14px;padding:11px 13px;outline:none;text-transform:uppercase;}
+.search-input:focus{border-color:var(--blue);}
+.search-btn{background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);padding:11px 18px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;}
+.quick-btn{background:var(--surface);border:1px solid var(--border2);border-radius:99px;color:var(--muted);font-family:'DM Mono',monospace;font-size:10px;padding:4px 11px;cursor:pointer;}
+.quick-btn:hover{border-color:var(--blue);color:var(--blue);}
+.today-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:3px 9px;}
+.dot-live{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.power-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;display:flex;justify-content:space-between;align-items:center;}
+.power-value{font-family:'DM Mono',monospace;font-size:20px;color:var(--blue);}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">Portafolio · Andrés</div>
+  <div class="header-date" id="dateDisplay"></div>
+</div>
+
+<div class="hero">
+  <div class="hero-label">Valor total</div>
+  <div class="hero-value" id="heroValue">$0</div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <span class="hero-pl pos" id="heroPL">—</span>
+    <span class="today-tag"><span class="dot-live"></span>En vivo</span>
+  </div>
+</div>
+
+<div class="metrics">
+  <div class="metric"><div class="metric-label">Invertido</div><div class="metric-value" id="mInvertido">$0</div></div>
+  <div class="metric"><div class="metric-label">Ganancia</div><div class="metric-value" id="mGanancia">$0</div></div>
+  <div class="metric"><div class="metric-label">Posiciones</div><div class="metric-value" id="mPosiciones">0</div></div>
+</div>
+
+<div class="section" style="margin-top:20px;">
+  <div class="section-title">Poder de compra disponible</div>
+  <div class="power-bar">
+    <div>
+      <div style="font-size:12px;color:var(--muted);">Hapi — listo para invertir</div>
+      <div style="font-size:10px;color:var(--muted2);margin-top:2px;">Suficiente para 1–2 posiciones nuevas</div>
+    </div>
+    <div class="power-value">$906.55</div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:20px;">
+  <div class="section-title">Distribución</div>
+  <div class="alloc-bar" id="allocBar"></div>
+  <div class="legend" id="allocLegend"></div>
+</div>
+
+<div class="section" style="margin-top:20px;">
+  <div class="section-title">Mis posiciones</div>
+  <div class="holdings" id="holdingsList"></div>
+
+  <!-- AGREGAR NUEVO TICKER -->
+  <div class="add-ticker-card" style="margin-top:10px;">
+    <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">➕ Agregar nueva acción / ETF</div>
+    <div class="add-ticker-grid">
+      <div class="add-ticker-row">
+        <div class="field-group" style="max-width:100px;">
+          <div class="field-label">Símbolo</div>
+          <input class="field-input" id="newTicker" placeholder="QQQM" style="text-transform:uppercase;">
+        </div>
+        <div class="field-group" style="max-width:130px;">
+          <div class="field-label">Nombre</div>
+          <input class="field-input" id="newName" placeholder="Invesco QQQ Mini">
+        </div>
+        <div class="field-group" style="max-width:130px;">
+          <div class="field-label">Tipo</div>
+          <input class="field-input" id="newType" placeholder="ETF — Nasdaq">
+        </div>
+      </div>
+      <div class="add-ticker-row">
+        <div class="field-group">
+          <div class="field-label">Acciones compradas</div>
+          <input class="field-input" id="newShares" type="number" placeholder="0.5" step="0.0001">
+        </div>
+        <div class="field-group">
+          <div class="field-label">Precio de compra $</div>
+          <input class="field-input" id="newBuyPrice" type="number" placeholder="200.00" step="0.01">
+        </div>
+        <div class="field-group">
+          <div class="field-label">Precio actual $</div>
+          <input class="field-input" id="newCurrentPrice" type="number" placeholder="215.00" step="0.01">
+        </div>
+        <button class="add-ticker-btn" onclick="addNewTicker()">Agregar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:20px;">
+  <div class="section-title">Análisis del día</div>
+  <div id="insightsList"></div>
+</div>
+
+<!-- ANALIZADOR IA -->
+<div class="section" style="margin-top:20px;padding-bottom:0;">
+  <div class="section-title">🔍 Analizador con IA</div>
+
+  <div class="api-box">
+    <div style="font-size:11px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;">
+      <span>🔑 API Key de Anthropic <span style="color:var(--muted2);">(se guarda en tu navegador)</span></span>
+      <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:var(--blue);font-size:11px;text-decoration:none;">Obtener →</a>
+    </div>
+    <div class="api-row">
+      <input class="api-input" id="apiKeyInput" type="password" placeholder="sk-ant-api03-..." oninput="saveApiKey()">
+      <button class="api-toggle" id="toggleApiBtn" onclick="toggleApiKey()">👁 Ver</button>
+    </div>
+    <div id="apiKeyStatus" style="font-size:10px;margin-top:5px;color:var(--muted2);">Sin API key configurada</div>
+  </div>
+
+  <div class="search-row">
+    <input class="search-input" id="analyzerInput" type="text" placeholder="QQQM, AAPL, MSFT…" onkeydown="if(event.key==='Enter') analyzeStock()">
+    <button class="search-btn" onclick="analyzeStock()">Analizar</button>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;" id="quickTickers"></div>
+  <div id="analyzerResult" style="display:none;margin-bottom:20px;"></div>
+</div>
+
+<script>
+// ── PALETA DE COLORES ────────────────────────────────────────────────────────
+const COLORS = ['#5b9cf6','#a78bfa','#2dd4bf','#f5a623','#f05060','#22c97a','#f472b6'];
+const COLORS_BG = ['rgba(91,156,246,.12)','rgba(167,139,250,.12)','rgba(45,212,191,.12)','rgba(245,166,35,.12)','rgba(240,80,96,.12)','rgba(34,201,122,.12)','rgba(244,114,182,.12)'];
+
+// ── PORTAFOLIO ───────────────────────────────────────────────────────────────
+// Cada ticker tiene: purchases = [{shares, buyPrice}]
+// currentPrice se actualiza manualmente
+let portfolio = [
+  {
+    ticker:'VOO', name:'Vanguard S&P 500 ETF', type:'ETF — Índice',
+    currentPrice: 683.0,
+    purchases:[
+      { shares:0.22724, buyPrice:660.09 },  // compra 1
+      { shares:0.22724, buyPrice:660.09 },  // compra 2 (ajustar con tus datos reales)
+    ]
+  },
+  {
+    ticker:'NVDA', name:'Nvidia Corporation', type:'Acción — IA/Tecnología',
+    currentPrice: 229.30,
+    purchases:[
+      { shares:0.25545, buyPrice:195.73 },
+      { shares:0.25545, buyPrice:195.73 },
+    ]
+  },
+  {
+    ticker:'CCJ', name:'Cameco Corp', type:'Acción — Uranio/Nuclear',
+    currentPrice: 109.0,
+    purchases:[
+      { shares:0.41792, buyPrice:119.64 },
+      { shares:0.41792, buyPrice:119.64 },
+    ]
+  },
+];
+
+const QUICK_TICKERS = ['QQQM','AAPL','MSFT','AMZN','TSM','PLTR','SOFI','XLV','VEA'];
+
+// ── CÁLCULOS ─────────────────────────────────────────────────────────────────
+function totalShares(h){ return h.purchases.reduce((s,p)=>s+p.shares,0); }
+function totalInvested(h){ return h.purchases.reduce((s,p)=>s+p.shares*p.buyPrice,0); }
+function avgCost(h){ const s=totalShares(h); return s>0?totalInvested(h)/s:0; }
+function marketValue(h){ return totalShares(h)*h.currentPrice; }
+function gainLoss(h){ return marketValue(h)-totalInvested(h); }
+function gainLossPct(h){ const inv=totalInvested(h); return inv>0?(gainLoss(h)/inv*100):0; }
+function fmt(n,d=2){ return n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function getColor(i){ return COLORS[i%COLORS.length]; }
+function getColorBg(i){ return COLORS_BG[i%COLORS_BG.length]; }
+
+// ── RENDER PRINCIPAL ─────────────────────────────────────────────────────────
+function render(){
+  const totalVal = portfolio.reduce((s,h)=>s+marketValue(h),0);
+  const totalInv = portfolio.reduce((s,h)=>s+totalInvested(h),0);
+  const totalGL  = totalVal - totalInv;
+  const totalPct = totalInv>0?(totalGL/totalInv*100):0;
+
+  document.getElementById('heroValue').textContent = '$'+fmt(totalVal);
+  const plEl=document.getElementById('heroPL');
+  plEl.textContent=(totalGL>=0?'+':'')+' $'+fmt(Math.abs(totalGL))+' ('+(totalGL>=0?'+':'')+fmt(totalPct,2)+'%)';
+  plEl.className='hero-pl '+(totalGL>=0?'pos':'neg');
+  document.getElementById('mInvertido').textContent='$'+fmt(totalInv);
+  const gEl=document.getElementById('mGanancia');
+  gEl.textContent=(totalGL>=0?'+':'-')+'$'+fmt(Math.abs(totalGL));
+  gEl.className='metric-value '+(totalGL>=0?'pos':'neg');
+  document.getElementById('mPosiciones').textContent=portfolio.length;
+
+  // Alloc bar
+  const ab=document.getElementById('allocBar'); ab.innerHTML='';
+  const al=document.getElementById('allocLegend'); al.innerHTML='';
+  portfolio.forEach((h,i)=>{
+    const pct=totalVal>0?(marketValue(h)/totalVal*100):0;
+    const c=getColor(i);
+    const seg=document.createElement('div');
+    seg.className='alloc-seg'; seg.style.width=pct.toFixed(1)+'%'; seg.style.background=c;
+    ab.appendChild(seg);
+    al.innerHTML+=`<div class="legend-item"><span class="legend-dot" style="background:${c}"></span>${h.ticker} ${pct.toFixed(0)}%</div>`;
+  });
+
+  // Holdings
+  const list=document.getElementById('holdingsList'); list.innerHTML='';
+  portfolio.forEach((h,idx)=>{
+    const mv=marketValue(h), gl=gainLoss(h), glp=gainLossPct(h);
+    const inv=totalInvested(h), avg=avgCost(h), sh=totalShares(h);
+    const pct=totalVal>0?(mv/totalVal*100):0;
+    const c=getColor(idx), cbg=getColorBg(idx);
+    const isPos=gl>=0;
+
+    // Purchases rows
+    const purchaseRows = h.purchases.map((p,pi)=>{
+      const pgl=(h.currentPrice-p.buyPrice)*p.shares;
+      const pglp=p.buyPrice>0?((h.currentPrice-p.buyPrice)/p.buyPrice*100):0;
+      return `<div class="purchase-row">
+        <div class="purchase-num">#${pi+1}</div>
+        <div class="purchase-info">${p.shares} acc · $${fmt(p.buyPrice,2)} c/u · $${fmt(p.shares*p.buyPrice,2)} invertidos</div>
+        <div class="purchase-pl ${pgl>=0?'pos':'neg'}">${pgl>=0?'+':''}${fmt(pglp,1)}%</div>
+        <button class="del-btn" onclick="deletePurchase(${idx},${pi})" title="Eliminar compra">×</button>
+      </div>`;
+    }).join('');
+
+    const card=document.createElement('div');
+    card.className='holding-card';
+    card.innerHTML=`
+      <div class="hcard-accent" style="background:${c};"></div>
+      <div class="holding-top">
+        <div class="ticker-group">
+          <div class="ticker-icon" style="background:${cbg};color:${c};">${h.ticker}</div>
+          <div>
+            <div class="ticker-name">${h.name}</div>
+            <div class="ticker-type">${h.type}</div>
+          </div>
+        </div>
+        <div class="holding-pl">
+          <div class="pl-pct ${isPos?'pos':'neg'}">${isPos?'+':''}${fmt(glp,2)}%</div>
+          <div class="pl-abs">${isPos?'+':'-'}$${fmt(Math.abs(gl),2)}</div>
+        </div>
+      </div>
+
+      <div class="holding-stats">
+        <div><div class="stat-label">Acciones</div><div class="stat-value">${fmt(sh,4)}</div></div>
+        <div><div class="stat-label">Precio actual</div><div class="stat-value">$${fmt(h.currentPrice,2)}</div></div>
+        <div><div class="stat-label">Costo prom.</div><div class="stat-value">$${fmt(avg,2)}</div></div>
+        <div><div class="stat-label">Valor total</div><div class="stat-value">$${fmt(mv,2)}</div></div>
+      </div>
+
+      <div class="mini-bar"><div class="mini-fill" style="width:${pct.toFixed(1)}%;background:${c};"></div></div>
+      <div class="alloc-pct-label">${pct.toFixed(0)}% del portafolio · $${fmt(inv,2)} invertidos en ${h.purchases.length} compra(s)</div>
+
+      <!-- COMPRAS -->
+      <div style="margin-top:10px;">
+        <div style="font-size:9px;color:var(--muted2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;">Mis compras</div>
+        <div class="purchases-list">${purchaseRows}</div>
+        <!-- AGREGAR COMPRA -->
+        <div class="add-purchase-row">
+          <input type="number" id="ps_${idx}" placeholder="Acciones" step="0.0001" style="width:100px;">
+          <input type="number" id="pp_${idx}" placeholder="Precio compra $" step="0.01" style="width:130px;">
+          <button class="add-btn-small" onclick="addPurchase(${idx})">+ Agregar compra</button>
+        </div>
+      </div>
+
+      <!-- PRECIO ACTUAL -->
+      <div class="price-update-row">
+        <div class="price-update-label">Precio hoy</div>
+        <input class="price-input" id="cp_${idx}" type="number" value="${h.currentPrice}" step="0.01"
+          onkeydown="if(event.key==='Enter') applyPrice(${idx})">
+        <button class="price-apply-btn" onclick="applyPrice(${idx})">✓ Aplicar</button>
+        <div style="flex:1;font-size:10px;color:var(--muted2);">Edita el precio y presiona ✓</div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+
+  renderInsights(totalVal);
+}
+
+function applyPrice(idx){
+  const val=parseFloat(document.getElementById('cp_'+idx).value);
+  if(!isNaN(val)&&val>0){ portfolio[idx].currentPrice=val; render(); }
+}
+
+function addPurchase(idx){
+  const sh=parseFloat(document.getElementById('ps_'+idx).value);
+  const bp=parseFloat(document.getElementById('pp_'+idx).value);
+  if(isNaN(sh)||isNaN(bp)||sh<=0||bp<=0){ alert('Ingresa acciones y precio de compra válidos.'); return; }
+  portfolio[idx].purchases.push({shares:sh,buyPrice:bp});
+  render();
+}
+
+function deletePurchase(idx,pi){
+  if(portfolio[idx].purchases.length===1){ alert('Debe quedar al menos una compra. Usa × en el ticker para eliminarlo completo.'); return; }
+  portfolio[idx].purchases.splice(pi,1);
+  render();
+}
+
+function addNewTicker(){
+  const ticker=(document.getElementById('newTicker').value||'').trim().toUpperCase();
+  const name=document.getElementById('newName').value.trim()||ticker;
+  const type=document.getElementById('newType').value.trim()||'Acción';
+  const shares=parseFloat(document.getElementById('newShares').value);
+  const buyPrice=parseFloat(document.getElementById('newBuyPrice').value);
+  const currentPrice=parseFloat(document.getElementById('newCurrentPrice').value);
+  if(!ticker||isNaN(shares)||isNaN(buyPrice)||isNaN(currentPrice)||shares<=0||buyPrice<=0||currentPrice<=0){
+    alert('Completa todos los campos correctamente.');return;
+  }
+  // Si ya existe, agrega compra
+  const existing=portfolio.findIndex(h=>h.ticker===ticker);
+  if(existing>=0){
+    portfolio[existing].currentPrice=currentPrice;
+    portfolio[existing].purchases.push({shares,buyPrice});
+  } else {
+    portfolio.push({ticker,name,type,currentPrice,purchases:[{shares,buyPrice}]});
+  }
+  ['newTicker','newName','newType','newShares','newBuyPrice','newCurrentPrice'].forEach(id=>document.getElementById(id).value='');
+  render();
+}
+
+function renderInsights(total){
+  const box=document.getElementById('insightsList'); box.innerHTML='';
+  const ins=[];
+  portfolio.forEach(h=>{
+    const glp=gainLossPct(h);
+    if(h.ticker==='CCJ'&&glp<-5) ins.push({icon:'⚛️',title:'CCJ — oportunidad de promedio a la baja',body:`Estás ${fmt(glp,1)}% en CCJ. La tesis nuclear sigue vigente: contrato India $2.6B (2027–2035) y 75 reactores en construcción. Considera agregar una compra para bajar tu costo promedio de $${fmt(avgCost(h),2)}.`,border:'#2dd4bf'});
+    if(h.ticker==='NVDA'&&glp>10) ins.push({icon:'🟣',title:'NVDA — posición ganadora, mantén',body:`Llevas +${fmt(glp,1)}% en NVDA. Las caídas diarias son normales. Precio objetivo analistas ~$275. Tesis IA largo plazo intacta.`,border:'#a78bfa'});
+    if(h.ticker==='VOO') ins.push({icon:'🔵',title:'VOO — DCA mensual recomendado',body:`Asigna $100–150 fijos cada mes a VOO sin importar si sube o baja. Con ${h.purchases.length} compra(s) ya llevas ${fmt(gainLossPct(h),1)}%.`,border:'#5b9cf6'});
+  });
+  ins.push({icon:'💡',title:'Sugerencia con tus $906.55 disponibles',body:'Distribuye así: $200 a CCJ (promediar), $200 a VOO (DCA mensual), $200 a explorar QQQM u otro sector, $306 guardados para oportunidades.',border:'#f5a623'});
+  ins.forEach(i=>{
+    const d=document.createElement('div'); d.className='insight-box';
+    d.style.borderLeft=`3px solid ${i.border}`;
+    d.innerHTML=`<div class="insight-header"><span>${i.icon}</span><span class="insight-title">${i.title}</span></div><div class="insight-body">${i.body}</div>`;
+    box.appendChild(d);
+  });
+}
+
+// ── QUICK TICKERS ─────────────────────────────────────────────────────────────
+function buildQuickTickers(){
+  const qt=document.getElementById('quickTickers');
+  QUICK_TICKERS.forEach(t=>{
+    const btn=document.createElement('button'); btn.className='quick-btn'; btn.textContent=t;
+    btn.onclick=()=>{document.getElementById('analyzerInput').value=t; analyzeStock();};
+    qt.appendChild(btn);
+  });
+}
+
+// ── API KEY ───────────────────────────────────────────────────────────────────
+function saveApiKey(){
+  const key=document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('anthropic_api_key',key);
+  const st=document.getElementById('apiKeyStatus');
+  if(key.startsWith('sk-ant')){st.style.color='var(--green)';st.textContent='✓ API key guardada correctamente';}
+  else if(key.length>0){st.style.color='var(--amber)';st.textContent='⚠ Verifica la key (debe empezar con sk-ant...)';}
+  else{st.style.color='var(--muted2)';st.textContent='Sin API key configurada';}
+}
+function toggleApiKey(){
+  const inp=document.getElementById('apiKeyInput'),btn=document.getElementById('toggleApiBtn');
+  if(inp.type==='password'){inp.type='text';btn.textContent='🙈 Ocultar';}
+  else{inp.type='password';btn.textContent='👁 Ver';}
+}
+
+// ── ANALIZADOR ────────────────────────────────────────────────────────────────
+async function analyzeStock(){
+  const ticker=(document.getElementById('analyzerInput').value||'').trim().toUpperCase();
+  if(!ticker) return;
+  const apiKey=(document.getElementById('apiKeyInput').value||'').trim();
+  const resultBox=document.getElementById('analyzerResult'); resultBox.style.display='block';
+
+  if(!apiKey||!apiKey.startsWith('sk-ant')){
+    resultBox.innerHTML=`<div style="background:var(--surface);border:1px solid var(--red);border-radius:var(--radius);padding:14px;color:var(--red);font-size:13px;line-height:1.6;">⚠ Ingresa tu API key primero.<br><span style="color:var(--muted);font-size:11px;">Ve a <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:var(--blue);">console.anthropic.com</a> → API Keys → crea una nueva.</span></div>`;
+    return;
+  }
+
+  resultBox.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;align-items:center;gap:12px;color:var(--muted);"><div style="width:16px;height:16px;border:2px solid var(--blue);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;"></div>Analizando <strong style="color:var(--text);">${ticker}</strong>…</div>`;
+
+  const summary=portfolio.map(h=>`${h.ticker}: ${fmt(totalShares(h),4)} acc, costo prom $${fmt(avgCost(h),2)}, actual $${h.currentPrice}, retorno ${fmt(gainLossPct(h),1)}%, ${h.purchases.length} compras`).join('\n');
+  const totalVal=portfolio.reduce((s,h)=>s+marketValue(h),0);
+
+  const prompt=`Eres analista de inversiones experto. Usuario: Andrés, emprendedor ecuatoriano, invierte a mediano/largo plazo en Hapi.
+
+Portafolio actual:
+${summary}
+Valor total: $${fmt(totalVal,2)}
+Poder de compra disponible: $906.55
+
+Analiza el activo: ${ticker}
+
+Responde en español, directo, sin asteriscos. Usa exactamente estos encabezados:
+
+QUE ES ${ticker}
+(2-3 oraciones: qué es, sector, tipo)
+
+POR QUE LE INTERESA A ANDRES
+(cómo encaja con VOO, NVDA, CCJ que ya tiene)
+
+POTENCIAL A LARGO PLAZO
+(datos concretos: crecimiento, riesgos, catalizadores)
+
+VEREDICTO
+(una línea: Comprar / Watchlist / Evitar — razón breve)
+
+CUANTO INVERTIR
+(monto específico en USD de sus $906.55 disponibles)
+
+Máximo 280 palabras.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const text=data.content?.find(b=>b.type==='text')?.text||'Sin respuesta.';
+
+    const v=text.toLowerCase();
+    let bc='#888',bt=ticker;
+    if(v.includes('comprar')){bc='var(--green)';bt=ticker+' · COMPRAR';}
+    else if(v.includes('watchlist')||v.includes('esperar')){bc='var(--amber)';bt=ticker+' · WATCHLIST';}
+    else if(v.includes('evitar')){bc='var(--red)';bt=ticker+' · EVITAR';}
+
+    const headers=['QUE ES','POR QUE','POTENCIAL','VEREDICTO','CUANTO'];
+    let html=text;
+    headers.forEach(h=>{html=html.replace(new RegExp('('+h+'[^\n]*)','g'),'<div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:12px 0 3px;">$1</div>');});
+    html=html.split('\n').map(l=>l.startsWith('<div')?l:(l.trim()?`<p style="color:#bbb;font-size:13px;line-height:1.7;margin-bottom:2px;">${l}</p>`:'')).join('');
+
+    resultBox.innerHTML=`
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+        <div style="background:var(--surface2);padding:12px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);">
+          <div style="background:rgba(255,255,255,.05);border-radius:5px;padding:3px 9px;font-family:'DM Mono',monospace;font-size:11px;color:${bc};font-weight:500;">${bt}</div>
+          <div style="margin-left:auto;font-size:10px;color:var(--muted2);">IA · ${new Date().toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'})}</div>
+        </div>
+        <div style="padding:14px 16px;">${html}</div>
+        <div style="padding:0 16px 12px;font-size:10px;color:var(--muted2);">⚠ Análisis informativo. No es asesoría financiera.</div>
+      </div>`;
+  }catch(err){
+    resultBox.innerHTML=`<div style="background:var(--surface);border:1px solid var(--red);border-radius:var(--radius);padding:14px;color:var(--red);font-size:13px;">Error: ${err.message}</div>`;
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+document.getElementById('dateDisplay').textContent=new Date().toLocaleDateString('es-EC',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+const savedKey=localStorage.getItem('anthropic_api_key')||'';
+if(savedKey){document.getElementById('apiKeyInput').value=savedKey;saveApiKey();}
+buildQuickTickers();
+render();
+</script>
+</body>
+</html>
